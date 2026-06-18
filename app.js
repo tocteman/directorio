@@ -20,10 +20,17 @@ function createApp(options = {}) {
     defaultLayout: 'main',
     helpers: {
       defaultValue(value) {
-        return value || '—';
+        return value || '-';
       },
       formatDate(value) {
-        return value ? String(value).slice(0, 10) : '—';
+        return value ? String(value).slice(0, 10) : '-';
+      },
+      eq(a, b) {
+        return a === b;
+      },
+      contactTypeLabel(value) {
+        if (value === 'empresa') return 'Empresa';
+        return 'Persona';
       },
     },
   }));
@@ -35,8 +42,8 @@ function createApp(options = {}) {
 
   app.use((req, res) => {
     res.status(404).render('error', {
-      title: 'Página no encontrada',
-      message: 'La página solicitada no existe.',
+      title: 'Pagina no encontrada',
+      message: 'La pagina solicitada no existe.',
     });
   });
 

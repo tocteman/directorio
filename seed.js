@@ -55,14 +55,35 @@ const contacts = [
   { name: 'Teresa Chuqui',       phone: '098-012-3491', email: 'teresa.chuqui@email.com' },
 ];
 
+const seedIdentificationNumbers = [
+  '1712345675',
+  '1700102039',
+  '1804455663',
+  '0109988774',
+  '2212345678',
+  '0500123492',
+];
+
+function buildSeedContact(contact, index) {
+  const [firstName, ...lastNameParts] = contact.name.split(' ');
+
+  return {
+    ...contact,
+    contact_type: 'persona',
+    first_name: firstName,
+    last_name: lastNameParts.join(' '),
+    identification_number: seedIdentificationNumbers[index % seedIdentificationNumbers.length],
+  };
+}
+
 const db = createConnection();
 migrate(db);
 
 const contactsRepository = createContactsRepository(db);
 
 const insertAll = db.transaction((rows) => {
-  for (const c of rows) {
-    contactsRepository.createContact(c);
+  for (const [index, c] of rows.entries()) {
+    contactsRepository.createContact(buildSeedContact(c, index));
   }
 });
 

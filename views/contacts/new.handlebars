@@ -1,8 +1,38 @@
+{{#if errors}}
+  <div role="alert">
+    <ul>
+      {{#each errors}}
+        <li>{{this}}</li>
+      {{/each}}
+    </ul>
+  </div>
+{{/if}}
+
 <form method="POST" action="/contacts">
-  <p><label>Nombre: <input name="name" required></label></p>
-  <p><label>Teléfono: <input name="phone"></label></p>
-  <p><label>Email: <input name="email" type="email"></label></p>
+  <p>
+    <label>Tipo:
+      <select name="contact_type">
+        <option value="persona" {{#if (eq contact.contact_type "persona")}}selected{{/if}}>Persona</option>
+        <option value="empresa" {{#if (eq contact.contact_type "empresa")}}selected{{/if}}>Empresa</option>
+      </select>
+    </label>
+  </p>
+
+  <fieldset>
+    <legend>Persona</legend>
+    <p><label>Nombres: <input name="first_name" value="{{contact.first_name}}"></label></p>
+    <p><label>Apellidos: <input name="last_name" value="{{contact.last_name}}"></label></p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Empresa</legend>
+    <p><label>Razon social: <input name="business_name" value="{{contact.business_name}}"></label></p>
+  </fieldset>
+
+  <p><label>Identificacion: <input name="identification_number" value="{{contact.identification_number}}" required></label></p>
+  <p><label>Telefono: <input name="phone" value="{{contact.phone}}"></label></p>
+  <p><label>Email: <input name="email" type="email" value="{{contact.email}}"></label></p>
   <p><button type="submit">Guardar</button></p>
 </form>
 
-<a href="/">← Volver</a>
+<a href="/">Volver</a>
