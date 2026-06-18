@@ -1,3 +1,13 @@
+<p>Tipo: {{contact.type_label}}</p>
+<p>Identificación: {{defaultValue contact.identification}}</p>
+
+{{#if (eq contact.contact_type "company")}}
+  <p>Razón social: {{defaultValue contact.business_name}}</p>
+{{else}}
+  <p>Nombres: {{defaultValue contact.first_name}}</p>
+  <p>Apellidos: {{defaultValue contact.last_name}}</p>
+{{/if}}
+
 <p>Teléfono: {{defaultValue contact.phone}}</p>
 <p>Email: {{defaultValue contact.email}}</p>
 

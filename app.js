@@ -25,6 +25,12 @@ function createApp(options = {}) {
       formatDate(value) {
         return value ? String(value).slice(0, 10) : '—';
       },
+      eq(left, right) {
+        return left === right;
+      },
+      contactTypeLabel(value) {
+        return value === 'company' ? 'Empresa' : 'Persona';
+      },
     },
   }));
   app.set('view engine', 'handlebars');

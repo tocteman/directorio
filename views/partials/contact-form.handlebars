@@ -1,0 +1,42 @@
+{{#if errors.length}}
+  <section role="alert">
+    <strong>No se pudo guardar el contacto.</strong>
+    <ul>
+      {{#each errors}}
+        <li>{{this}}</li>
+      {{/each}}
+    </ul>
+  </section>
+{{/if}}
+
+<fieldset>
+  <legend>Tipo de contacto</legend>
+  <label>
+    <input type="radio" name="contact_type" value="person" {{#unless (eq contact.contact_type "company")}}checked{{/unless}}>
+    Persona
+  </label>
+  <label>
+    <input type="radio" name="contact_type" value="company" {{#if (eq contact.contact_type "company")}}checked{{/if}}>
+    Empresa
+  </label>
+</fieldset>
+
+<fieldset>
+  <legend>Datos de persona</legend>
+  <p><label>Nombres: <input name="first_name" value="{{contact.first_name}}"></label></p>
+  <p><label>Apellidos: <input name="last_name" value="{{contact.last_name}}"></label></p>
+</fieldset>
+
+<fieldset>
+  <legend>Datos de empresa</legend>
+  <p><label>Razón social: <input name="business_name" value="{{contact.business_name}}"></label></p>
+</fieldset>
+
+<fieldset>
+  <legend>Identificación y contacto</legend>
+  <p><label>Identificación: <input name="identification" value="{{contact.identification}}" inputmode="numeric" required></label></p>
+  <p><label>Teléfono: <input name="phone" value="{{contact.phone}}"></label></p>
+  <p><label>Email: <input name="email" type="email" value="{{contact.email}}"></label></p>
+</fieldset>
+
+<p><button type="submit">Guardar</button></p>

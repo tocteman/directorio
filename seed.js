@@ -2,7 +2,7 @@ const { createConnection } = require('./db/connection');
 const { migrate } = require('./db/migrate');
 const createContactsRepository = require('./repositories/contactsRepository');
 
-const contacts = [
+const rawContacts = [
   { name: 'Alejandro Mora',      phone: '099-123-4501', email: 'alejandro.mora@email.com' },
   { name: 'Valeria Suárez',      phone: '098-234-5612', email: 'valeria.suarez@email.com' },
   { name: 'Diego Herrera',       phone: '097-345-6723', email: 'diego.herrera@email.com' },
@@ -54,6 +54,56 @@ const contacts = [
   { name: 'Luis Guamán',         phone: '099-901-2390', email: 'luis.guaman@email.com' },
   { name: 'Teresa Chuqui',       phone: '098-012-3491', email: 'teresa.chuqui@email.com' },
 ];
+
+function module10CheckDigit(firstNineDigits) {
+  const coefficients = [2, 1, 2, 1, 2, 1, 2, 1, 2];
+  const sum = coefficients.reduce((total, coefficient, index) => {
+    const product = Number(firstNineDigits[index]) * coefficient;
+    return total + (product > 9 ? product - 9 : product);
+  }, 0);
+  return sum % 10 === 0 ? 0 : 10 - (sum % 10);
+}
+
+function makeCedula(index) {
+  const firstNineDigits = `17${String(index).padStart(7, '0')}`.slice(0, 9);
+  return `${firstNineDigits}${module10CheckDigit(firstNineDigits)}`;
+}
+
+const companies = [
+  {
+    contact_type: 'company',
+    business_name: 'Tecnologia y Sistemas del Austro S.A.',
+    identification: '1790085783001',
+    phone: '02-400-1000',
+    email: 'contacto@tecnoaustro.ec',
+  },
+  {
+    contact_type: 'company',
+    business_name: 'Servicios Comerciales Andinos Cia. Ltda.',
+    identification: '1790001237001',
+    phone: '04-500-2000',
+    email: 'ventas@andinos.ec',
+  },
+  {
+    contact_type: 'company',
+    business_name: 'Empresa Publica Metropolitana',
+    identification: '1760001040001',
+    phone: '02-600-3000',
+    email: 'info@metropolitana.gob.ec',
+  },
+];
+
+const contacts = rawContacts.map((contact, index) => {
+  const [firstName, ...lastNameParts] = contact.name.split(' ');
+  return {
+    contact_type: 'person',
+    first_name: firstName,
+    last_name: lastNameParts.join(' '),
+    identification: makeCedula(index + 1),
+    phone: contact.phone,
+    email: contact.email,
+  };
+}).concat(companies);
 
 const db = createConnection();
 migrate(db);
