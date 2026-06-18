@@ -1,5 +1,8 @@
 {{#each contacts}}
   <tr>
+    <td>
+      <img class="avatar avatar--small" src="/contacts/{{id}}/avatar" alt="Avatar de {{name}}" width="36" height="36">
+    </td>
     <td>{{contactTypeLabel contact_type}}</td>
     <td><a href="/contacts/{{id}}">{{name}}</a></td>
     <td>{{identification_number}}</td>

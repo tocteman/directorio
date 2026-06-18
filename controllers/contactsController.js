@@ -1,3 +1,7 @@
+const fs = require('fs');
+const path = require('path');
+
+const { avatarSvg } = require('../helpers/avatar');
 const { validarIdentificacion } = require('../validators/ecuadorIdentification');
 
 const contactTypes = new Set(['person', 'company']);
@@ -57,6 +61,37 @@ function toContactRecord(form) {
   };
 }
 
+function avatarFieldsFromFile(file) {
+  if (!file) {
+    return {
+      avatar_path: null,
+      avatar_mime_type: null,
+    };
+  }
+
+  return {
+    avatar_path: file.filename,
+    avatar_mime_type: file.mimetype,
+  };
+}
+
+function removeAvatarFile(avatarUploadDir, avatarPath) {
+  if (!avatarPath) return;
+
+  const resolvedUploadDir = path.resolve(avatarUploadDir);
+  const resolvedAvatarPath = path.resolve(resolvedUploadDir, avatarPath);
+
+  if (!resolvedAvatarPath.startsWith(`${resolvedUploadDir}${path.sep}`)) return;
+
+  fs.rm(resolvedAvatarPath, { force: true }, () => {});
+}
+
+function renderAvatarFallback(res, contact) {
+  res.type('image/svg+xml');
+  res.set('Cache-Control', 'public, max-age=3600');
+  return res.send(avatarSvg(contact));
+}
+
 function renderNotFound(res) {
   return res.status(404).render('error', {
     title: 'Contacto no encontrado',
@@ -64,7 +99,7 @@ function renderNotFound(res) {
   });
 }
 
-function createContactsController({ contactsRepository }) {
+function createContactsController({ avatarUploadDir, contactsRepository }) {
   return {
     index(req, res) {
       const contacts = contactsRepository.listContacts();
@@ -88,9 +123,10 @@ function createContactsController({ contactsRepository }) {
 
     create(req, res) {
       const form = buildContactForm(req.body);
-      const error = validateContactForm(form);
+      const error = req.avatarUploadError || validateContactForm(form);
 
       if (error) {
+        removeAvatarFile(avatarUploadDir, req.file && req.file.filename);
         return res.status(400).render('contacts/new', {
           title: 'Añadir contacto',
           error,
@@ -98,8 +134,37 @@ function createContactsController({ contactsRepository }) {
         });
       }
 
-      contactsRepository.createContact(toContactRecord(form));
+      contactsRepository.createContact({
+        ...toContactRecord(form),
+        ...avatarFieldsFromFile(req.file),
+      });
       return res.redirect('/');
+    },
+
+    avatar(req, res) {
+      const contact = contactsRepository.findContactById(req.params.id);
+
+      if (!contact) {
+        return res.status(404).send('Contacto no encontrado');
+      }
+
+      if (!contact.avatar_path || !contact.avatar_mime_type) {
+        return renderAvatarFallback(res, contact);
+      }
+
+      const resolvedUploadDir = path.resolve(avatarUploadDir);
+      const resolvedAvatarPath = path.resolve(resolvedUploadDir, contact.avatar_path);
+
+      if (
+        !resolvedAvatarPath.startsWith(`${resolvedUploadDir}${path.sep}`) ||
+        !fs.existsSync(resolvedAvatarPath)
+      ) {
+        return renderAvatarFallback(res, contact);
+      }
+
+      res.type(contact.avatar_mime_type);
+      res.set('Cache-Control', 'public, max-age=3600');
+      return res.sendFile(resolvedAvatarPath);
     },
 
     show(req, res) {
@@ -134,9 +199,10 @@ function createContactsController({ contactsRepository }) {
       }
 
       const form = buildContactForm(req.body);
-      const error = validateContactForm(form);
+      const error = req.avatarUploadError || validateContactForm(form);
 
       if (error) {
+        removeAvatarFile(avatarUploadDir, req.file && req.file.filename);
         return res.status(400).render('contacts/edit', {
           title: 'Editar contacto',
           contact,
@@ -145,7 +211,22 @@ function createContactsController({ contactsRepository }) {
         });
       }
 
-      contactsRepository.updateContact(req.params.id, toContactRecord(form));
+      const avatarFields = req.file
+        ? avatarFieldsFromFile(req.file)
+        : {
+            avatar_path: contact.avatar_path,
+            avatar_mime_type: contact.avatar_mime_type,
+          };
+
+      contactsRepository.updateContact(req.params.id, {
+        ...toContactRecord(form),
+        ...avatarFields,
+      });
+
+      if (req.file) {
+        removeAvatarFile(avatarUploadDir, contact.avatar_path);
+      }
+
       return res.redirect(`/contacts/${req.params.id}`);
     },
   };

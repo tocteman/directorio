@@ -2,7 +2,7 @@
   <p role="alert"><strong>{{error}}</strong></p>
 {{/if}}
 
-<form method="POST" action="/contacts/{{contact.id}}/edit">
+<form method="POST" action="/contacts/{{contact.id}}/edit" enctype="multipart/form-data">
   <fieldset>
     <legend>Tipo</legend>
     <label>
@@ -29,6 +29,10 @@
   <p><label>Identificación: <input name="identification_number" value="{{form.identification_number}}" required></label></p>
   <p><label>Teléfono: <input name="phone" value="{{form.phone}}"></label></p>
   <p><label>Email: <input name="email" type="email" value="{{form.email}}"></label></p>
+  <p>
+    <img class="avatar avatar--small" src="/contacts/{{contact.id}}/avatar" alt="Avatar de {{contact.name}}" width="36" height="36">
+    <label>Foto: <input name="avatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+  </p>
   <p><button type="submit">Guardar</button></p>
 </form>
 
