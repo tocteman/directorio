@@ -1,3 +1,7 @@
+'use strict';
+
+const { validateIdentification } = require('../lib/identification');
+
 function createContactsController({ contactsRepository }) {
   return {
     index(req, res) {
@@ -18,7 +22,18 @@ function createContactsController({ contactsRepository }) {
     },
 
     create(req, res) {
-      contactsRepository.createContact(req.body);
+      const { name, phone, email, type, identification } = req.body;
+      const contactType = type === 'empresa' ? 'empresa' : 'persona';
+
+      if (!validateIdentification(contactType, identification)) {
+        return res.status(422).render('contacts/new', {
+          title: 'Añadir contacto',
+          error: `La identificación ingresada no es válida para ${contactType === 'empresa' ? 'empresa (RUC)' : 'persona (cédula)'}.`,
+          values: { name, phone, email, type: contactType, identification },
+        });
+      }
+
+      contactsRepository.createContact({ name, phone, email, type: contactType, identification });
       res.redirect('/');
     },
 
@@ -49,7 +64,19 @@ function createContactsController({ contactsRepository }) {
     },
 
     update(req, res) {
-      contactsRepository.updateContact(req.params.id, req.body);
+      const { name, phone, email, type, identification } = req.body;
+      const contactType = type === 'empresa' ? 'empresa' : 'persona';
+
+      if (!validateIdentification(contactType, identification)) {
+        const contact = contactsRepository.findContactById(req.params.id);
+        return res.status(422).render('contacts/edit', {
+          title: 'Editar contacto',
+          error: `La identificación ingresada no es válida para ${contactType === 'empresa' ? 'empresa (RUC)' : 'persona (cédula)'}.`,
+          contact: { ...contact, name, phone, email, type: contactType, identification },
+        });
+      }
+
+      contactsRepository.updateContact(req.params.id, { name, phone, email, type: contactType, identification });
       res.redirect(`/contacts/${req.params.id}`);
     },
   };

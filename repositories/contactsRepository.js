@@ -30,11 +30,11 @@ function createContactsRepository(db) {
       return db.prepare('SELECT * FROM contacts WHERE id = ?').get(id);
     },
 
-    createContact({ name, phone, email }) {
+    createContact({ name, phone, email, type, identification }) {
       const result = db.prepare(`
-        INSERT INTO contacts (name, phone, email)
-        VALUES (?, ?, ?)
-      `).run(name, phone || null, email || null);
+        INSERT INTO contacts (name, phone, email, type, identification)
+        VALUES (?, ?, ?, ?, ?)
+      `).run(name, phone || null, email || null, type, identification);
 
       fuseIndex = null;
       return result.lastInsertRowid;
@@ -48,12 +48,12 @@ function createContactsRepository(db) {
       return fuse.search(normalizedQ).map(r => r.item);
     },
 
-    updateContact(id, { name, phone, email }) {
+    updateContact(id, { name, phone, email, type, identification }) {
       const result = db.prepare(`
         UPDATE contacts
-        SET name = ?, phone = ?, email = ?
+        SET name = ?, phone = ?, email = ?, type = ?, identification = ?
         WHERE id = ?
-      `).run(name, phone || null, email || null, id);
+      `).run(name, phone || null, email || null, type, identification, id);
 
       fuseIndex = null;
       return result;

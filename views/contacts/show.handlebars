@@ -1,3 +1,12 @@
+<p>
+  Tipo:
+  {{#if (eq contact.type "empresa")}}
+    <span style="background:#d1ecf1;color:#0c5460;padding:2px 7px;border-radius:3px;font-size:.85em;">Empresa</span>
+  {{else}}
+    <span style="background:#d4edda;color:#155724;padding:2px 7px;border-radius:3px;font-size:.85em;">Persona</span>
+  {{/if}}
+</p>
+<p>Identificación: {{defaultValue contact.identification}}</p>
 <p>Teléfono: {{defaultValue contact.phone}}</p>
 <p>Email: {{defaultValue contact.email}}</p>
 

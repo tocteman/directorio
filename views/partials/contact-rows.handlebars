@@ -1,6 +1,14 @@
 {{#each contacts}}
   <tr>
+    <td>
+      {{#if (eq type "empresa")}}
+        <span style="background:#d1ecf1;color:#0c5460;padding:2px 7px;border-radius:3px;font-size:.85em;white-space:nowrap;">Empresa</span>
+      {{else}}
+        <span style="background:#d4edda;color:#155724;padding:2px 7px;border-radius:3px;font-size:.85em;white-space:nowrap;">Persona</span>
+      {{/if}}
+    </td>
     <td><a href="/contacts/{{id}}">{{name}}</a></td>
+    <td>{{defaultValue identification}}</td>
     <td>{{defaultValue phone}}</td>
     <td>{{defaultValue email}}</td>
     <td>{{formatDate created_at}}</td>

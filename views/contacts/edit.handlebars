@@ -1,8 +1,37 @@
+{{#if error}}
+  <p style="color:#721c24;background:#f8d7da;padding:.5rem .75rem;border-radius:4px;">{{error}}</p>
+{{/if}}
+
 <form method="POST" action="/contacts/{{contact.id}}/edit">
-  <p><label>Nombre: <input name="name" value="{{contact.name}}" required></label></p>
+  <p>
+    <label>Tipo:
+      <select name="type" id="contact-type" onchange="updateIdLabel(this.value)">
+        <option value="persona" {{#if (eq contact.type "persona")}}selected{{/if}}>Persona</option>
+        <option value="empresa" {{#if (eq contact.type "empresa")}}selected{{/if}}>Empresa</option>
+      </select>
+    </label>
+  </p>
+  <p>
+    <label id="name-label">Nombre:
+      <input name="name" value="{{contact.name}}" required>
+    </label>
+  </p>
+  <p>
+    <label id="id-label">Cédula:
+      <input name="identification" value="{{contact.identification}}" required>
+    </label>
+  </p>
   <p><label>Teléfono: <input name="phone" value="{{contact.phone}}"></label></p>
   <p><label>Email: <input name="email" type="email" value="{{contact.email}}"></label></p>
   <p><button type="submit">Guardar</button></p>
 </form>
 
 <a href="/contacts/{{contact.id}}">← Cancelar</a>
+
+<script>
+  function updateIdLabel(type) {
+    document.getElementById('name-label').firstChild.textContent = type === 'empresa' ? 'Razón social: ' : 'Nombre: ';
+    document.getElementById('id-label').firstChild.textContent = type === 'empresa' ? 'RUC: ' : 'Cédula: ';
+  }
+  updateIdLabel(document.getElementById('contact-type').value);
+</script>

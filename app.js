@@ -25,6 +25,9 @@ function createApp(options = {}) {
       formatDate(value) {
         return value ? String(value).slice(0, 10) : '—';
       },
+      eq(a, b) {
+        return a === b;
+      },
     },
   }));
   app.set('view engine', 'handlebars');
