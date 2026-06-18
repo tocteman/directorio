@@ -2,34 +2,82 @@
   <p role="alert"><strong>{{error}}</strong></p>
 {{/if}}
 
-<form method="POST" action="/contacts/{{contact.id}}/edit">
+<form class="contact-form" method="POST" action="/contacts/{{contact.id}}/edit" enctype="multipart/form-data">
   <fieldset>
     <legend>Tipo</legend>
-    <label>
-      <input type="radio" name="contact_type" value="person" {{#if form.isPerson}}checked{{/if}}>
-      Persona
-    </label>
-    <label>
-      <input type="radio" name="contact_type" value="company" {{#if form.isCompany}}checked{{/if}}>
-      Empresa
-    </label>
+    <div class="segmented">
+      <label>
+        <input type="radio" name="contact_type" value="person" {{#if form.isPerson}}checked{{/if}}>
+        <span>Persona</span>
+      </label>
+      <label>
+        <input type="radio" name="contact_type" value="company" {{#if form.isCompany}}checked{{/if}}>
+        <span>Empresa</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <div class="form-grid">
+    <fieldset>
+      <legend>Persona</legend>
+      <label>
+        <span>Nombres</span>
+        <input name="first_name" value="{{form.first_name}}">
+      </label>
+      <label>
+        <span>Apellidos</span>
+        <input name="last_name" value="{{form.last_name}}">
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Empresa</legend>
+      <label>
+        <span>Razón social</span>
+        <input name="business_name" value="{{form.business_name}}">
+      </label>
+    </fieldset>
+  </div>
+
+  <fieldset>
+    <legend>Datos de contacto</legend>
+    <div class="field-grid">
+      <label>
+        <span>Identificación</span>
+        <input name="identification_number" value="{{form.identification_number}}" required>
+      </label>
+      <label>
+        <span>Teléfono</span>
+        <input name="phone" value="{{form.phone}}">
+      </label>
+      <label>
+        <span>Email</span>
+        <input name="email" type="email" value="{{form.email}}">
+      </label>
+    </div>
   </fieldset>
 
   <fieldset>
-    <legend>Persona</legend>
-    <p><label>Nombres: <input name="first_name" value="{{form.first_name}}"></label></p>
-    <p><label>Apellidos: <input name="last_name" value="{{form.last_name}}"></label></p>
+    <legend>Foto</legend>
+    <div class="avatar-edit-row">
+      {{> avatar contact=contact size="medium"}}
+      <div class="avatar-field">
+        <label>
+          <span>Reemplazar</span>
+          <input name="avatar" type="file" accept="image/jpeg,image/png,image/webp">
+        </label>
+        {{#if contact.avatar_filename}}
+          <label class="remove-avatar">
+            <input name="remove_avatar" type="checkbox" value="1">
+            <span>Quitar foto actual</span>
+          </label>
+        {{/if}}
+      </div>
+    </div>
   </fieldset>
 
-  <fieldset>
-    <legend>Empresa</legend>
-    <p><label>Razón social: <input name="business_name" value="{{form.business_name}}"></label></p>
-  </fieldset>
-
-  <p><label>Identificación: <input name="identification_number" value="{{form.identification_number}}" required></label></p>
-  <p><label>Teléfono: <input name="phone" value="{{form.phone}}"></label></p>
-  <p><label>Email: <input name="email" type="email" value="{{form.email}}"></label></p>
-  <p><button type="submit">Guardar</button></p>
+  <div class="form-actions">
+    <button type="submit">Guardar</button>
+    <a class="button button-secondary" href="/contacts/{{contact.id}}">Cancelar</a>
+  </div>
 </form>
-
-<a href="/contacts/{{contact.id}}">← Cancelar</a>

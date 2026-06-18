@@ -1,15 +1,39 @@
-<p>Tipo: {{contactTypeLabel contact.contact_type}}</p>
-<p>Identificación: {{contact.identification_number}}</p>
+<section class="contact-profile">
+  {{> avatar contact=contact size="large"}}
+  <div>
+    <p class="eyebrow">{{contactTypeLabel contact.contact_type}}</p>
+    <p class="profile-name">{{contact.name}}</p>
+    <p class="muted">{{contact.identification_number}}</p>
+  </div>
+</section>
 
-{{#if contact.business_name}}
-  <p>Razón social: {{contact.business_name}}</p>
-{{else}}
-  <p>Nombres: {{contact.first_name}}</p>
-  <p>Apellidos: {{contact.last_name}}</p>
-{{/if}}
+<dl class="detail-grid">
+  {{#if contact.business_name}}
+    <div class="detail-item">
+      <dt>Razón social</dt>
+      <dd>{{contact.business_name}}</dd>
+    </div>
+  {{else}}
+    <div class="detail-item">
+      <dt>Nombres</dt>
+      <dd>{{contact.first_name}}</dd>
+    </div>
+    <div class="detail-item">
+      <dt>Apellidos</dt>
+      <dd>{{contact.last_name}}</dd>
+    </div>
+  {{/if}}
+  <div class="detail-item">
+    <dt>Teléfono</dt>
+    <dd>{{defaultValue contact.phone}}</dd>
+  </div>
+  <div class="detail-item">
+    <dt>Email</dt>
+    <dd>{{defaultValue contact.email}}</dd>
+  </div>
+</dl>
 
-<p>Teléfono: {{defaultValue contact.phone}}</p>
-<p>Email: {{defaultValue contact.email}}</p>
-
-<a href="/contacts/{{contact.id}}/edit">Editar</a> |
-<a href="/">← Volver</a>
+<div class="detail-actions">
+  <a class="button button-primary" href="/contacts/{{contact.id}}/edit">Editar</a>
+  <a class="button button-secondary" href="/">Volver</a>
+</div>

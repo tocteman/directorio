@@ -1,4 +1,9 @@
 const { validarIdentificacion } = require('../validators/ecuadorIdentification');
+const {
+  avatarMetadata,
+  removeAvatarFile,
+  validateAvatarFile,
+} = require('../services/avatarFiles');
 
 const contactTypes = new Set(['person', 'company']);
 
@@ -57,6 +62,28 @@ function toContactRecord(form) {
   };
 }
 
+function cleanupUploadedAvatar(file, avatarsDir) {
+  if (file) {
+    removeAvatarFile(avatarsDir, file.filename);
+  }
+}
+
+function validateAvatarRequest(req, avatarsDir) {
+  if (req.avatarUploadError) {
+    cleanupUploadedAvatar(req.file, avatarsDir);
+    return req.avatarUploadError;
+  }
+
+  const avatarError = validateAvatarFile(req.file);
+
+  if (avatarError) {
+    cleanupUploadedAvatar(req.file, avatarsDir);
+    return avatarError;
+  }
+
+  return null;
+}
+
 function renderNotFound(res) {
   return res.status(404).render('error', {
     title: 'Contacto no encontrado',
@@ -64,7 +91,7 @@ function renderNotFound(res) {
   });
 }
 
-function createContactsController({ contactsRepository }) {
+function createContactsController({ contactsRepository, avatarsDir }) {
   return {
     index(req, res) {
       const contacts = contactsRepository.listContacts();
@@ -88,9 +115,15 @@ function createContactsController({ contactsRepository }) {
 
     create(req, res) {
       const form = buildContactForm(req.body);
-      const error = validateContactForm(form);
+      const avatarError = validateAvatarRequest(req, avatarsDir);
+      const formError = validateContactForm(form);
+      const error = avatarError || formError;
 
       if (error) {
+        if (!avatarError) {
+          cleanupUploadedAvatar(req.file, avatarsDir);
+        }
+
         return res.status(400).render('contacts/new', {
           title: 'Añadir contacto',
           error,
@@ -98,7 +131,10 @@ function createContactsController({ contactsRepository }) {
         });
       }
 
-      contactsRepository.createContact(toContactRecord(form));
+      contactsRepository.createContact({
+        ...toContactRecord(form),
+        ...avatarMetadata(req.file),
+      });
       return res.redirect('/');
     },
 
@@ -134,9 +170,15 @@ function createContactsController({ contactsRepository }) {
       }
 
       const form = buildContactForm(req.body);
-      const error = validateContactForm(form);
+      const avatarError = validateAvatarRequest(req, avatarsDir);
+      const formError = validateContactForm(form);
+      const error = avatarError || formError;
 
       if (error) {
+        if (!avatarError) {
+          cleanupUploadedAvatar(req.file, avatarsDir);
+        }
+
         return res.status(400).render('contacts/edit', {
           title: 'Editar contacto',
           contact,
@@ -145,7 +187,26 @@ function createContactsController({ contactsRepository }) {
         });
       }
 
-      contactsRepository.updateContact(req.params.id, toContactRecord(form));
+      const shouldRemoveAvatar = req.body.remove_avatar === '1';
+      const currentAvatar = {
+        avatar_filename: contact.avatar_filename,
+        avatar_mime_type: contact.avatar_mime_type,
+      };
+      const nextAvatar = req.file
+        ? avatarMetadata(req.file)
+        : shouldRemoveAvatar
+          ? { avatar_filename: null, avatar_mime_type: null }
+          : currentAvatar;
+      const replacedAvatar = nextAvatar.avatar_filename !== contact.avatar_filename
+        ? contact.avatar_filename
+        : null;
+
+      contactsRepository.updateContact(req.params.id, {
+        ...toContactRecord(form),
+        ...nextAvatar,
+      });
+
+      removeAvatarFile(avatarsDir, replacedAvatar);
       return res.redirect(`/contacts/${req.params.id}`);
     },
   };

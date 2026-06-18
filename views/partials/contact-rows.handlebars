@@ -1,10 +1,17 @@
 {{#each contacts}}
   <tr>
-    <td>{{contactTypeLabel contact_type}}</td>
-    <td><a href="/contacts/{{id}}">{{name}}</a></td>
+    <td><span class="type-pill">{{contactTypeLabel contact_type}}</span></td>
+    <td class="contact-name-cell">
+      {{> avatar contact=this size="small"}}
+      <a class="contact-name" href="/contacts/{{id}}">{{name}}</a>
+    </td>
     <td>{{identification_number}}</td>
     <td>{{defaultValue phone}}</td>
     <td>{{defaultValue email}}</td>
     <td>{{formatDate created_at}}</td>
+  </tr>
+{{else}}
+  <tr>
+    <td class="empty-row" colspan="6">No hay contactos para mostrar.</td>
   </tr>
 {{/each}}

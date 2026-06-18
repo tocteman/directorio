@@ -1,32 +1,64 @@
-<script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
-
-<div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
-  <input
-    type="search"
-    name="q"
-    placeholder="Buscar contacto…"
-    autocomplete="off"
-    style="flex:1; max-width:400px;"
-    hx-get="/contacts/search"
-    hx-trigger="input changed delay:300ms, search"
-    hx-target="#contacts-body"
-    hx-swap="innerHTML"
-  >
-  <a href="/contacts/new">+ Añadir contacto</a>
+<div class="page-toolbar">
+  <label class="search-field" for="contact-search">
+    <span class="field-label">Buscar</span>
+    <input
+      id="contact-search"
+      type="search"
+      name="q"
+      placeholder="Nombre, identificacion, telefono o email"
+      autocomplete="off"
+    >
+  </label>
+  <a class="button button-primary" href="/contacts/new">Añadir contacto</a>
 </div>
 
-<table>
-  <thead>
-    <tr>
-      <th>Tipo</th>
-      <th>Nombre</th>
-      <th>Identificación</th>
-      <th>Teléfono</th>
-      <th>Email</th>
-      <th>Añadido</th>
-    </tr>
-  </thead>
-  <tbody id="contacts-body">
-    {{> contact-rows}}
-  </tbody>
-</table>
+<div class="table-shell">
+  <table class="contacts-table">
+    <thead>
+      <tr>
+        <th>Tipo</th>
+        <th>Nombre</th>
+        <th>Identificación</th>
+        <th>Teléfono</th>
+        <th>Email</th>
+        <th>Añadido</th>
+      </tr>
+    </thead>
+    <tbody id="contacts-body">
+      {{> contact-rows}}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  const searchInput = document.getElementById('contact-search');
+  const contactsBody = document.getElementById('contacts-body');
+  let searchTimeout;
+  let searchController;
+
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(async () => {
+      if (searchController) {
+        searchController.abort();
+      }
+
+      searchController = new AbortController();
+      const params = new URLSearchParams({ q: searchInput.value });
+
+      try {
+        const response = await fetch(`/contacts/search?${params}`, {
+          signal: searchController.signal,
+        });
+
+        if (response.ok) {
+          contactsBody.innerHTML = await response.text();
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          throw error;
+        }
+      }
+    }, 250);
+  });
+</script>

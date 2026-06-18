@@ -1,0 +1,17 @@
+<span
+  class="avatar avatar--{{size}}"
+  style="background-color: {{avatarColor contact}};"
+  data-avatar-initials="{{avatarInitials contact}}"
+  data-avatar-color="{{avatarColor contact}}"
+  aria-label="Avatar de {{contact.name}}"
+>
+  <span class="avatar__initials">{{avatarInitials contact}}</span>
+  {{#if contact.avatar_filename}}
+    <img
+      class="avatar__image"
+      src="{{avatarUrl contact.avatar_filename}}"
+      alt="Foto de {{contact.name}}"
+      onerror="this.remove();"
+    >
+  {{/if}}
+</span>
