@@ -1,4 +1,5 @@
 const { validarIdentificacion } = require('../validators/ecuadorIdentification');
+const { processAvatarFile } = require('../validators/avatarUpload');
 
 const contactTypes = new Set(['person', 'company']);
 
@@ -86,20 +87,45 @@ function createContactsController({ contactsRepository }) {
       });
     },
 
-    create(req, res) {
+    async create(req, res) {
       const form = buildContactForm(req.body);
-      const error = validateContactForm(form);
+      const formError = req.avatarUploadError || validateContactForm(form);
 
-      if (error) {
+      if (formError) {
         return res.status(400).render('contacts/new', {
           title: 'Añadir contacto',
-          error,
+          error: formError,
           form: withFormState(form),
         });
       }
 
-      contactsRepository.createContact(toContactRecord(form));
+      const avatarResult = await processAvatarFile(req.file);
+
+      if (avatarResult.error) {
+        return res.status(400).render('contacts/new', {
+          title: 'Añadir contacto',
+          error: avatarResult.error,
+          form: withFormState(form),
+        });
+      }
+
+      contactsRepository.createContact({
+        ...toContactRecord(form),
+        ...avatarResult.avatar,
+      });
       return res.redirect('/');
+    },
+
+    avatar(req, res) {
+      const avatar = contactsRepository.findContactAvatarById(req.params.id);
+
+      if (!avatar || !avatar.avatar_data || !avatar.avatar_mime_type) {
+        return res.status(404).end();
+      }
+
+      res.type(avatar.avatar_mime_type);
+      res.set('Cache-Control', 'private, max-age=3600');
+      return res.send(avatar.avatar_data);
     },
 
     show(req, res) {
@@ -126,7 +152,7 @@ function createContactsController({ contactsRepository }) {
       });
     },
 
-    update(req, res) {
+    async update(req, res) {
       const contact = contactsRepository.findContactById(req.params.id);
 
       if (!contact) {
@@ -134,18 +160,33 @@ function createContactsController({ contactsRepository }) {
       }
 
       const form = buildContactForm(req.body);
-      const error = validateContactForm(form);
+      const formError = req.avatarUploadError || validateContactForm(form);
 
-      if (error) {
+      if (formError) {
         return res.status(400).render('contacts/edit', {
           title: 'Editar contacto',
           contact,
-          error,
+          error: formError,
+          form: withFormState(form),
+        });
+      }
+
+      const avatarResult = await processAvatarFile(req.file);
+
+      if (avatarResult.error) {
+        return res.status(400).render('contacts/edit', {
+          title: 'Editar contacto',
+          contact,
+          error: avatarResult.error,
           form: withFormState(form),
         });
       }
 
       contactsRepository.updateContact(req.params.id, toContactRecord(form));
+      if (req.file) {
+        contactsRepository.updateContactAvatar(req.params.id, avatarResult.avatar);
+      }
+
       return res.redirect(`/contacts/${req.params.id}`);
     },
   };

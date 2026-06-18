@@ -1,0 +1,9 @@
+<span class="avatar avatar--{{size}}" aria-hidden="true">
+  {{#if contact.has_avatar_photo}}
+    <img class="avatar__image" src="/contacts/{{contact.id}}/avatar" alt="">
+  {{else}}
+    <span class="avatar__initials" style="background-color: {{avatarColor contact}};">
+      {{avatarInitials contact}}
+    </span>
+  {{/if}}
+</span>

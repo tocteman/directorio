@@ -4,6 +4,59 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css">
+  <style>
+    .contact-name-cell,
+    .contact-profile {
+      align-items: center;
+      display: inline-flex;
+      gap: 0.75rem;
+    }
+
+    .contact-profile {
+      margin-bottom: 1rem;
+    }
+
+    .avatar {
+      display: inline-grid;
+      flex: 0 0 auto;
+      overflow: hidden;
+      place-items: center;
+      vertical-align: middle;
+    }
+
+    .avatar--small {
+      height: 2.25rem;
+      width: 2.25rem;
+    }
+
+    .avatar--large {
+      height: 5rem;
+      width: 5rem;
+    }
+
+    .avatar__image,
+    .avatar__initials {
+      border-radius: 50%;
+      display: grid;
+      height: 100%;
+      place-items: center;
+      width: 100%;
+    }
+
+    .avatar__image {
+      object-fit: cover;
+    }
+
+    .avatar__initials {
+      color: #fff;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .avatar--large .avatar__initials {
+      font-size: 1.75rem;
+    }
+  </style>
   <title>{{title}}</title>
 </head>
 <body>

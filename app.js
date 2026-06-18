@@ -4,6 +4,7 @@ const { engine } = require('express-handlebars');
 
 const { createConnection } = require('./db/connection');
 const { migrate } = require('./db/migrate');
+const { avatarColor, avatarInitials } = require('./helpers/avatar');
 const createContactsRepository = require('./repositories/contactsRepository');
 const createContactsController = require('./controllers/contactsController');
 const createContactsRoutes = require('./routes/contactsRoutes');
@@ -28,6 +29,8 @@ function createApp(options = {}) {
       contactTypeLabel(value) {
         return value === 'company' ? 'Empresa' : 'Persona';
       },
+      avatarColor,
+      avatarInitials,
     },
   }));
   app.set('view engine', 'handlebars');

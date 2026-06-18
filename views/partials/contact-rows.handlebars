@@ -1,7 +1,12 @@
 {{#each contacts}}
   <tr>
     <td>{{contactTypeLabel contact_type}}</td>
-    <td><a href="/contacts/{{id}}">{{name}}</a></td>
+    <td>
+      <span class="contact-name-cell">
+        {{> avatar contact=this size="small"}}
+        <a href="/contacts/{{id}}">{{name}}</a>
+      </span>
+    </td>
     <td>{{identification_number}}</td>
     <td>{{defaultValue phone}}</td>
     <td>{{defaultValue email}}</td>
