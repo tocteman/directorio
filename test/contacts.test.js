@@ -44,6 +44,10 @@ function companyPayload(overrides = {}) {
   };
 }
 
+function attachCsv(requestBuilder, csv) {
+  return requestBuilder.attach('contacts_file', Buffer.from(csv, 'utf8'), 'contacts.csv');
+}
+
 test('GET / renders the contacts index with contact type and identification columns', async () => {
   const { app, close } = createTestApp();
 
@@ -54,6 +58,20 @@ test('GET / renders the contacts index with contact type and identification colu
     assert.match(response.text, /Directorio/);
     assert.match(response.text, /Tipo/);
     assert.match(response.text, /Identificación/);
+  } finally {
+    close();
+  }
+});
+
+test('GET /contacts/import renders the import form', async () => {
+  const { app, close } = createTestApp();
+
+  try {
+    const response = await request(app).get('/contacts/import');
+
+    assert.equal(response.status, 200);
+    assert.match(response.text, /Importar contactos/);
+    assert.match(response.text, /CSV/);
   } finally {
     close();
   }
@@ -100,6 +118,88 @@ test('POST /contacts creates a company and shows the type in the index', async (
     assert.match(indexResponse.text, /Empresa/);
     assert.match(indexResponse.text, /Acme Ecuador/);
     assert.match(indexResponse.text, /1790085783001/);
+  } finally {
+    close();
+  }
+});
+
+test('POST /contacts/import imports contacts from the exercise CSV format', async () => {
+  const { app, close } = createTestApp();
+  const csv = [
+    'tipo,nombres,apellidos,razon_social,telefono,email,direccion',
+    'persona,Juan Carlos,Perez Moncayo,,0991234567,jperez@example.com,Av. Amazonas',
+    'empresa,,,Floristeria La Orquidea,022456789,ventas@example.com,Av. 6 de Diciembre',
+  ].join('\n');
+
+  try {
+    const importResponse = await attachCsv(
+      request(app).post('/contacts/import'),
+      csv,
+    );
+
+    assert.equal(importResponse.status, 200);
+    assert.match(importResponse.text, /Importados: 2/);
+    assert.match(importResponse.text, /Omitidos por duplicado: 0/);
+
+    const indexResponse = await request(app).get('/');
+
+    assert.equal(indexResponse.status, 200);
+    assert.match(indexResponse.text, /Juan Carlos Perez Moncayo/);
+    assert.match(indexResponse.text, /Floristeria La Orquidea/);
+
+    const detailResponse = await request(app).get('/contacts/1');
+
+    assert.equal(detailResponse.status, 200);
+    assert.match(detailResponse.text, /Av. Amazonas/);
+  } finally {
+    close();
+  }
+});
+
+test('POST /contacts/import imports contacts from Google CSV format', async () => {
+  const { app, close } = createTestApp();
+  const csv = [
+    'Name,Given Name,Family Name,E-mail 1 - Value,Phone 1 - Value,Address 1 - Formatted,Organization 1 - Name',
+    'Diana Cevallos,Diana,Cevallos,diana@example.com,0987654321,La Floresta,',
+  ].join('\n');
+
+  try {
+    const importResponse = await attachCsv(
+      request(app).post('/contacts/import'),
+      csv,
+    );
+
+    assert.equal(importResponse.status, 200);
+    assert.match(importResponse.text, /Importados: 1/);
+
+    const indexResponse = await request(app).get('/');
+
+    assert.equal(indexResponse.status, 200);
+    assert.match(indexResponse.text, /Diana Cevallos/);
+    assert.match(indexResponse.text, /Persona/);
+  } finally {
+    close();
+  }
+});
+
+test('POST /contacts/import skips duplicate contacts', async () => {
+  const { app, close } = createTestApp();
+  const csv = [
+    'tipo,nombres,apellidos,razon_social,telefono,email,direccion',
+    'persona,Ada,Lovelace,,0991234567,ada@example.com,Centro',
+  ].join('\n');
+
+  try {
+    await request(app).post('/contacts').type('form').send(personPayload());
+
+    const importResponse = await attachCsv(
+      request(app).post('/contacts/import'),
+      csv,
+    );
+
+    assert.equal(importResponse.status, 200);
+    assert.match(importResponse.text, /Importados: 0/);
+    assert.match(importResponse.text, /Omitidos por duplicado: 1/);
   } finally {
     close();
   }

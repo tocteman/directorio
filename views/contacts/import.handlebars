@@ -1,0 +1,18 @@
+{{#if error}}
+  <p role="alert"><strong>{{error}}</strong></p>
+{{/if}}
+
+{{#if result}}
+  <p role="status">
+    Importados: {{result.imported}}.
+    Omitidos por duplicado: {{result.skipped}}.
+    Leídos: {{result.total}}.
+  </p>
+{{/if}}
+
+<form method="POST" action="/contacts/import" enctype="multipart/form-data">
+  <p><label>CSV: <input type="file" name="contacts_file" accept=".csv,text/csv" required></label></p>
+  <p><button type="submit">Importar</button></p>
+</form>
+
+<a href="/">← Volver</a>

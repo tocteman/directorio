@@ -4,6 +4,7 @@ const { engine } = require('express-handlebars');
 
 const { createConnection } = require('./db/connection');
 const { migrate } = require('./db/migrate');
+const { buildDuplicateKeys } = require('./services/contactImportService');
 const createContactsRepository = require('./repositories/contactsRepository');
 const createContactsController = require('./controllers/contactsController');
 const createContactsRoutes = require('./routes/contactsRoutes');
@@ -13,7 +14,7 @@ function createApp(options = {}) {
   migrate(db);
 
   const app = express();
-  const contactsRepository = createContactsRepository(db);
+  const contactsRepository = createContactsRepository(db, { buildDuplicateKeys });
   const contactsController = createContactsController({ contactsRepository });
 
   app.engine('handlebars', engine({

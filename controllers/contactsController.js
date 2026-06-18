@@ -1,3 +1,4 @@
+const { parseContactsCsv } = require('../services/contactImportService');
 const { validarIdentificacion } = require('../validators/ecuadorIdentification');
 
 const contactTypes = new Set(['person', 'company']);
@@ -11,6 +12,7 @@ function buildContactForm(values = {}) {
     identification_number: (values.identification_number || '').trim(),
     phone: (values.phone || '').trim(),
     email: (values.email || '').trim(),
+    address: (values.address || '').trim(),
   };
 }
 
@@ -77,6 +79,38 @@ function createContactsController({ contactsRepository }) {
         ? contactsRepository.searchContacts(q)
         : contactsRepository.listContacts();
       res.render('contacts/search-results', { layout: false, contacts });
+    },
+
+    importNew(req, res) {
+      res.render('contacts/import', { title: 'Importar contactos' });
+    },
+
+    importCreate(req, res) {
+      if (!req.file) {
+        return res.status(400).render('contacts/import', {
+          title: 'Importar contactos',
+          error: 'Selecciona un archivo CSV.',
+        });
+      }
+
+      try {
+        const contacts = parseContactsCsv(req.file.buffer.toString('utf8'));
+        const result = contactsRepository.importContacts(contacts);
+
+        return res.render('contacts/import', {
+          title: 'Importar contactos',
+          result: {
+            total: contacts.length,
+            imported: result.imported,
+            skipped: result.skipped,
+          },
+        });
+      } catch (error) {
+        return res.status(400).render('contacts/import', {
+          title: 'Importar contactos',
+          error: error.message,
+        });
+      }
     },
 
     new(req, res) {

@@ -5,8 +5,9 @@ function normalize(s) {
   return s.normalize('NFD').replace(/\p{Mn}/gu, '').toLowerCase();
 }
 
-function createContactsRepository(db) {
+function createContactsRepository(db, options = {}) {
   let fuseIndex = null;
+  const buildDuplicateKeys = options.buildDuplicateKeys;
 
   function buildIndex() {
     const contacts = db.prepare('SELECT * FROM contacts ORDER BY name').all();
@@ -19,10 +20,40 @@ function createContactsRepository(db) {
         { name: 'business_name', getFn: c => normalize(c.business_name) },
         { name: 'phone', getFn: c => normalize(c.phone) },
         { name: 'email', getFn: c => normalize(c.email) },
+        { name: 'address', getFn: c => normalize(c.address) },
       ],
       threshold: 0.4,
     });
     return fuseIndex;
+  }
+
+  function insertContact(contact) {
+    const result = db.prepare(`
+      INSERT INTO contacts (
+        contact_type,
+        name,
+        first_name,
+        last_name,
+        business_name,
+        identification_number,
+        phone,
+        email,
+        address
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      contact.contact_type,
+      contact.name,
+      contact.first_name || null,
+      contact.last_name || null,
+      contact.business_name || null,
+      contact.identification_number || null,
+      contact.phone || null,
+      contact.email || null,
+      contact.address || null,
+    );
+
+    return result.lastInsertRowid;
   }
 
   return {
@@ -34,32 +65,48 @@ function createContactsRepository(db) {
       return db.prepare('SELECT * FROM contacts WHERE id = ?').get(id);
     },
 
-    createContact({ contact_type, name, first_name, last_name, business_name, identification_number, phone, email }) {
-      const result = db.prepare(`
-        INSERT INTO contacts (
-          contact_type,
-          name,
-          first_name,
-          last_name,
-          business_name,
-          identification_number,
-          phone,
-          email
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(
-        contact_type,
-        name,
-        first_name || null,
-        last_name || null,
-        business_name || null,
-        identification_number,
-        phone || null,
-        email || null,
-      );
+    createContact(contact) {
+      const lastInsertRowid = insertContact(contact);
 
       fuseIndex = null;
-      return result.lastInsertRowid;
+      return lastInsertRowid;
+    },
+
+    importContacts(contacts) {
+      if (!buildDuplicateKeys) {
+        throw new Error('No se configuro la deteccion de duplicados.');
+      }
+
+      const existingKeys = new Set(
+        db.prepare('SELECT * FROM contacts').all()
+          .flatMap(buildDuplicateKeys)
+      );
+
+      const importAll = db.transaction((rows) => {
+        let imported = 0;
+        let skipped = 0;
+
+        for (const contact of rows) {
+          const keys = buildDuplicateKeys(contact);
+
+          if (keys.some(key => existingKeys.has(key))) {
+            skipped += 1;
+            continue;
+          }
+
+          insertContact(contact);
+          for (const key of keys) {
+            existingKeys.add(key);
+          }
+          imported += 1;
+        }
+
+        return { imported, skipped };
+      });
+
+      const result = importAll(contacts);
+      fuseIndex = null;
+      return result;
     },
 
     searchContacts(q) {
@@ -70,7 +117,7 @@ function createContactsRepository(db) {
       return fuse.search(normalizedQ).map(r => r.item);
     },
 
-    updateContact(id, { contact_type, name, first_name, last_name, business_name, identification_number, phone, email }) {
+    updateContact(id, { contact_type, name, first_name, last_name, business_name, identification_number, phone, email, address }) {
       const result = db.prepare(`
         UPDATE contacts
         SET contact_type = ?,
@@ -80,7 +127,8 @@ function createContactsRepository(db) {
             business_name = ?,
             identification_number = ?,
             phone = ?,
-            email = ?
+            email = ?,
+            address = ?
         WHERE id = ?
       `).run(
         contact_type,
@@ -91,6 +139,7 @@ function createContactsRepository(db) {
         identification_number,
         phone || null,
         email || null,
+        address || null,
         id,
       );
 
