@@ -3,9 +3,12 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const Database = require('better-sqlite3');
 const request = require('supertest');
 
 const { createApp } = require('../app');
+const createContactsRepository = require('../repositories/contactsRepository');
+const createContactsImportService = require('../services/contactsImportService');
 
 function createTestApp() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'directorio-test-'));
@@ -256,5 +259,148 @@ test('GET /contacts/search with an empty query returns all contacts', async () =
     assert.match(response.text, /Acme Ecuador/);
   } finally {
     close();
+  }
+});
+
+test('GET /contacts/import renders the import form', async () => {
+  const { app, close } = createTestApp();
+
+  try {
+    const response = await request(app).get('/contacts/import');
+
+    assert.equal(response.status, 200);
+    assert.match(response.text, /Importar contactos/);
+    assert.match(response.text, /contacts_file/);
+  } finally {
+    close();
+  }
+});
+
+test('POST /contacts/import imports local CSV contacts without identification numbers', async () => {
+  const { app, close } = createTestApp();
+  const csv = [
+    'tipo,nombres,apellidos,razon_social,telefono,email,direccion',
+    'persona,Ana,Mora,,0991112222,ana@example.com,Quito Norte',
+    'empresa,,,Beta S.A.,022222222,ventas@beta.example,Guayaquil Centro',
+  ].join('\n');
+
+  try {
+    const importResponse = await request(app)
+      .post('/contacts/import')
+      .attach('contacts_file', Buffer.from(csv), 'contacts.csv');
+
+    assert.equal(importResponse.status, 200);
+    assert.match(importResponse.text, /Contactos creados: 2/);
+    assert.match(importResponse.text, /Duplicados omitidos: 0/);
+
+    const indexResponse = await request(app).get('/');
+
+    assert.equal(indexResponse.status, 200);
+    assert.match(indexResponse.text, /Ana Mora/);
+    assert.match(indexResponse.text, /Beta S\.A\./);
+
+    const detailResponse = await request(app).get('/contacts/1');
+
+    assert.equal(detailResponse.status, 200);
+    assert.match(detailResponse.text, /Quito Norte/);
+  } finally {
+    close();
+  }
+});
+
+test('POST /contacts/import skips duplicate contacts by email', async () => {
+  const { app, close } = createTestApp();
+  const csv = [
+    'tipo,nombres,apellidos,razon_social,telefono,email,direccion',
+    'persona,Laura,Perez,,0999999999,ada@example.com,Cuenca',
+  ].join('\n');
+
+  try {
+    await request(app).post('/contacts').type('form').send(personPayload());
+
+    const importResponse = await request(app)
+      .post('/contacts/import')
+      .attach('contacts_file', Buffer.from(csv), 'contacts.csv');
+
+    assert.equal(importResponse.status, 200);
+    assert.match(importResponse.text, /Contactos creados: 0/);
+    assert.match(importResponse.text, /Duplicados omitidos: 1/);
+
+    const indexResponse = await request(app).get('/');
+
+    assert.equal(indexResponse.status, 200);
+    assert.match(indexResponse.text, /Ada Lovelace/);
+    assert.doesNotMatch(indexResponse.text, /Laura Perez/);
+  } finally {
+    close();
+  }
+});
+
+test('POST /contacts/import imports a Google Contacts CSV pasted into the form', async () => {
+  const { app, close } = createTestApp();
+  const csv = [
+    'Name,Given Name,Family Name,E-mail 1 - Value,Phone 1 - Value,Address 1 - Formatted',
+    'Linus Torvalds,Linus,Torvalds,linus@example.com,+593 99 111 2222,Loja Centro',
+  ].join('\n');
+
+  try {
+    const importResponse = await request(app)
+      .post('/contacts/import')
+      .type('form')
+      .send({ csv_text: csv });
+
+    assert.equal(importResponse.status, 200);
+    assert.match(importResponse.text, /Contactos creados: 1/);
+
+    const indexResponse = await request(app).get('/');
+
+    assert.equal(indexResponse.status, 200);
+    assert.match(indexResponse.text, /Linus Torvalds/);
+
+    const detailResponse = await request(app).get('/contacts/1');
+
+    assert.equal(detailResponse.status, 200);
+    assert.match(detailResponse.text, /Loja Centro/);
+  } finally {
+    close();
+  }
+});
+
+test('contacts import supports existing databases with Spanish contact type constraints', () => {
+  const db = new Database(':memory:');
+  db.exec(`
+    CREATE TABLE contacts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      phone TEXT,
+      email TEXT,
+      created_at TEXT DEFAULT (datetime('now')),
+      contact_type TEXT NOT NULL DEFAULT 'persona'
+        CHECK (contact_type IN ('persona', 'empresa')),
+      first_name TEXT,
+      last_name TEXT,
+      business_name TEXT,
+      identification_number TEXT,
+      address TEXT
+    )
+  `);
+
+  try {
+    const contactsRepository = createContactsRepository(db);
+    const contactsImportService = createContactsImportService({ contactsRepository });
+    const csv = [
+      'tipo,nombres,apellidos,razon_social,telefono,email,direccion',
+      'empresa,,,Gamma S.A.,022222333,ventas@gamma.example,Quito Centro',
+      'empresa,,,Gamma S.A.,022222333,ventas@gamma.example,Quito Centro',
+    ].join('\n');
+
+    const summary = contactsImportService.importCsv(csv);
+    const rows = db.prepare('SELECT contact_type, name FROM contacts').all();
+
+    assert.equal(summary.created, 1);
+    assert.equal(summary.skipped, 1);
+    assert.deepEqual(rows, [{ contact_type: 'empresa', name: 'Gamma S.A.' }]);
+  } finally {
+    db.close();
   }
 });

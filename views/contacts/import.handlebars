@@ -1,0 +1,52 @@
+{{#if error}}
+  <p role="alert"><strong>{{error}}</strong></p>
+{{/if}}
+
+<form method="POST" action="/contacts/import" enctype="multipart/form-data">
+  <p>
+    <label>
+      Archivo CSV:
+      <input type="file" name="contacts_file" accept=".csv,text/csv">
+    </label>
+  </p>
+
+  <p>
+    <label for="csv_text">O pega el contenido CSV:</label>
+  </p>
+  <textarea id="csv_text" name="csv_text" rows="10" spellcheck="false"></textarea>
+
+  <p><button type="submit">Importar contactos</button></p>
+</form>
+
+{{#if summary}}
+  <h2>Resultado</h2>
+  <ul>
+    <li>Filas leidas: {{summary.totalRows}}</li>
+    <li>Contactos creados: {{summary.created}}</li>
+    <li>Duplicados omitidos: {{summary.skipped}}</li>
+    <li>Filas invalidas: {{summary.invalid}}</li>
+  </ul>
+
+  {{#if summary.details}}
+    <table>
+      <thead>
+        <tr>
+          <th>Fila</th>
+          <th>Estado</th>
+          <th>Detalle</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each summary.details}}
+          <tr>
+            <td>{{rowNumber}}</td>
+            <td>{{status}}</td>
+            <td>{{message}}</td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  {{/if}}
+{{/if}}
+
+<a href="/">Volver</a>

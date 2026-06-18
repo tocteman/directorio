@@ -5,4 +5,5 @@ contacts.db
 *.db-wal
 .env
 npm-debug.log*
+server*.log
 .DS_Store
