@@ -1,3 +1,10 @@
+const Fuse = require('fuse.js');
+
+function normalize(s) {
+  if (!s) return '';
+  return s.normalize('NFD').replace(/\p{Mn}/gu, '').toLowerCase();
+}
+
 function createContactsRepository(db) {
   return {
     listContacts() {
@@ -15,6 +22,27 @@ function createContactsRepository(db) {
       `).run(name, phone || null, email || null);
 
       return result.lastInsertRowid;
+    },
+
+    searchContacts(q) {
+      const contacts = db.prepare('SELECT * FROM contacts ORDER BY name').all();
+      const normalizedQ = normalize(q);
+      if (!normalizedQ) return contacts;
+
+      const shadowed = contacts.map(c => ({
+        ...c,
+        _name:  normalize(c.name),
+        _phone: normalize(c.phone),
+        _email: normalize(c.email),
+      }));
+
+      const fuse = new Fuse(shadowed, {
+        keys: ['_name', '_phone', '_email'],
+        threshold: 0.4,
+        includeScore: true,
+      });
+
+      return fuse.search(normalizedQ).map(r => r.item);
     },
 
     updateContact(id, { name, phone, email }) {

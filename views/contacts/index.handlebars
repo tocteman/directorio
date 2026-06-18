@@ -1,4 +1,19 @@
-<p><a href="/contacts/new">+ Añadir contacto</a></p>
+<script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
+
+<div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+  <input
+    type="search"
+    name="q"
+    placeholder="Buscar contacto…"
+    autocomplete="off"
+    style="flex:1; max-width:400px;"
+    hx-get="/contacts/search"
+    hx-trigger="input changed delay:300ms, search"
+    hx-target="#contacts-body"
+    hx-swap="innerHTML"
+  >
+  <a href="/contacts/new">+ Añadir contacto</a>
+</div>
 
 <table>
   <thead>
@@ -9,14 +24,7 @@
       <th>Añadido</th>
     </tr>
   </thead>
-  <tbody>
-    {{#each contacts}}
-      <tr>
-        <td><a href="/contacts/{{id}}">{{name}}</a></td>
-        <td>{{defaultValue phone}}</td>
-        <td>{{defaultValue email}}</td>
-        <td>{{formatDate created_at}}</td>
-      </tr>
-    {{/each}}
+  <tbody id="contacts-body">
+    {{> contact-rows}}
   </tbody>
 </table>

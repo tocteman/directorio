@@ -5,6 +5,14 @@ function createContactsController({ contactsRepository }) {
       res.render('contacts/index', { title: 'Directorio', contacts });
     },
 
+    search(req, res) {
+      const q = (req.query.q || '').trim();
+      const contacts = q
+        ? contactsRepository.searchContacts(q)
+        : contactsRepository.listContacts();
+      res.render('contacts/search-results', { layout: false, contacts });
+    },
+
     new(req, res) {
       res.render('contacts/new', { title: 'Añadir contacto' });
     },

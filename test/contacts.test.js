@@ -134,3 +134,47 @@ test('GET /contacts/:id returns 404 for a missing contact', async () => {
     close();
   }
 });
+
+test('GET /contacts/search?q= devuelve contacto que coincide', async () => {
+  const { app, close } = createTestApp();
+  try {
+    await request(app).post('/contacts').type('form').send({ name: 'Ada Lovelace', phone: '123', email: 'ada@example.com' });
+    await request(app).post('/contacts').type('form').send({ name: 'Grace Hopper', phone: '456', email: 'grace@example.com' });
+    const res = await request(app).get('/contacts/search?q=ada');
+    assert.equal(res.status, 200);
+    assert.match(res.text, /Ada Lovelace/);
+  } finally { close(); }
+});
+
+test('GET /contacts/search?q= excluye contactos que no coinciden', async () => {
+  const { app, close } = createTestApp();
+  try {
+    await request(app).post('/contacts').type('form').send({ name: 'Ada Lovelace', phone: '123', email: 'ada@example.com' });
+    await request(app).post('/contacts').type('form').send({ name: 'Grace Hopper', phone: '456', email: 'grace@example.com' });
+    const res = await request(app).get('/contacts/search?q=ada');
+    assert.equal(res.status, 200);
+    assert.doesNotMatch(res.text, /Grace Hopper/);
+  } finally { close(); }
+});
+
+test('GET /contacts/search?q= encuentra nombres con tildes sin tipear el acento', async () => {
+  const { app, close } = createTestApp();
+  try {
+    await request(app).post('/contacts').type('form').send({ name: 'Andrés García', phone: '789', email: 'andres@example.com' });
+    const res = await request(app).get('/contacts/search?q=andres');
+    assert.equal(res.status, 200);
+    assert.match(res.text, /Andrés García/);
+  } finally { close(); }
+});
+
+test('GET /contacts/search con q vacío devuelve todos los contactos', async () => {
+  const { app, close } = createTestApp();
+  try {
+    await request(app).post('/contacts').type('form').send({ name: 'Ada Lovelace', phone: '123', email: 'ada@example.com' });
+    await request(app).post('/contacts').type('form').send({ name: 'Grace Hopper', phone: '456', email: 'grace@example.com' });
+    const res = await request(app).get('/contacts/search?q=');
+    assert.equal(res.status, 200);
+    assert.match(res.text, /Ada Lovelace/);
+    assert.match(res.text, /Grace Hopper/);
+  } finally { close(); }
+});

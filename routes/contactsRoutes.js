@@ -5,6 +5,7 @@ function createContactsRoutes(contactsController) {
 
   router.get('/', contactsController.index);
   router.get('/contacts/new', contactsController.new);
+  router.get('/contacts/search', contactsController.search);
   router.post('/contacts', contactsController.create);
   router.get('/contacts/:id', contactsController.show);
   router.get('/contacts/:id/edit', contactsController.edit);
