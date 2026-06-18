@@ -1,0 +1,87 @@
+<section class="space-y-6">
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <div class="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+      <p class="text-xs font-medium uppercase text-zinc-500">Filas leídas</p>
+      <p class="mt-2 text-2xl font-semibold text-zinc-950">{{result.totalRows}}</p>
+    </div>
+    <div class="rounded-lg border border-teal-100 bg-teal-50 p-4 shadow-sm">
+      <p class="text-xs font-medium uppercase text-teal-700">Importados</p>
+      <p class="mt-2 text-2xl font-semibold text-teal-900">{{result.imported}}</p>
+    </div>
+    <div class="rounded-lg border border-amber-100 bg-amber-50 p-4 shadow-sm">
+      <p class="text-xs font-medium uppercase text-amber-700">Duplicados</p>
+      <p class="mt-2 text-2xl font-semibold text-amber-900">{{result.duplicated}}</p>
+    </div>
+    <div class="rounded-lg border border-sky-100 bg-sky-50 p-4 shadow-sm">
+      <p class="text-xs font-medium uppercase text-sky-700">Actualizados</p>
+      <p class="mt-2 text-2xl font-semibold text-sky-900">{{result.updated}}</p>
+    </div>
+    <div class="rounded-lg border border-red-100 bg-red-50 p-4 shadow-sm">
+      <p class="text-xs font-medium uppercase text-red-700">Inválidas</p>
+      <p class="mt-2 text-2xl font-semibold text-red-900">{{result.invalid}}</p>
+    </div>
+  </div>
+
+  {{#if result.hasInvalidRows}}
+    <section class="overflow-hidden rounded-lg border border-red-200 bg-white shadow-sm">
+      <div class="border-b border-red-100 bg-red-50 px-4 py-3">
+        <h2 class="text-base font-semibold text-red-900">Filas inválidas</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-zinc-200 text-sm">
+          <thead class="bg-zinc-50">
+            <tr>
+              <th class="px-4 py-3 text-left font-semibold text-zinc-700">Fila</th>
+              <th class="px-4 py-3 text-left font-semibold text-zinc-700">Nombre</th>
+              <th class="px-4 py-3 text-left font-semibold text-zinc-700">Motivo</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-100">
+            {{#each result.invalidRows}}
+              <tr>
+                <td class="whitespace-nowrap px-4 py-3 text-zinc-600">{{rowNumber}}</td>
+                <td class="px-4 py-3 font-medium text-zinc-900">{{name}}</td>
+                <td class="px-4 py-3 text-zinc-600">{{reason}}</td>
+              </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {{/if}}
+
+  {{#if result.hasDuplicateRows}}
+    <section class="overflow-hidden rounded-lg border border-amber-200 bg-white shadow-sm">
+      <div class="border-b border-amber-100 bg-amber-50 px-4 py-3">
+        <h2 class="text-base font-semibold text-amber-900">Duplicados</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-zinc-200 text-sm">
+          <thead class="bg-zinc-50">
+            <tr>
+              <th class="px-4 py-3 text-left font-semibold text-zinc-700">Fila</th>
+              <th class="px-4 py-3 text-left font-semibold text-zinc-700">Nombre</th>
+              <th class="px-4 py-3 text-left font-semibold text-zinc-700">Coincide con</th>
+              <th class="px-4 py-3 text-left font-semibold text-zinc-700">Campos agregados</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-100">
+            {{#each result.duplicateRows}}
+              <tr>
+                <td class="whitespace-nowrap px-4 py-3 text-zinc-600">{{rowNumber}}</td>
+                <td class="px-4 py-3 font-medium text-zinc-900">{{name}}</td>
+                <td class="px-4 py-3 text-zinc-600">{{matchedName}}</td>
+                <td class="px-4 py-3 text-zinc-600">{{defaultValue updatedFields}}</td>
+              </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {{/if}}
+
+  <div class="flex flex-wrap gap-2">
+    <a href="/" class="inline-flex rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-teal-800">Ver directorio</a>
+    <a href="/contacts/import" class="inline-flex rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-800 shadow-sm hover:bg-zinc-50">Importar otro archivo</a>
+  </div>
+</section>

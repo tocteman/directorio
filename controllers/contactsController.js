@@ -1,4 +1,6 @@
 const { validarIdentificacion } = require('../validators/ecuadorIdentification');
+const { decodeCsvBuffer } = require('../services/contactsImporter');
+const { parseMultipartFormData } = require('../services/multipartFormData');
 
 const contactTypes = new Set(['person', 'company']);
 
@@ -11,6 +13,7 @@ function buildContactForm(values = {}) {
     identification_number: (values.identification_number || '').trim(),
     phone: (values.phone || '').trim(),
     email: (values.email || '').trim(),
+    address: (values.address || '').trim(),
   };
 }
 
@@ -64,7 +67,52 @@ function renderNotFound(res) {
   });
 }
 
-function createContactsController({ contactsRepository }) {
+function buildImportViewModel(result) {
+  const invalidRows = result.rows.filter(row => row.action === 'invalid').slice(0, 25);
+  const duplicateRows = result.rows
+    .filter(row => row.action === 'duplicate' || row.action === 'updated')
+    .slice(0, 25);
+  const importedRows = result.rows.filter(row => row.action === 'imported').slice(0, 25);
+
+  return {
+    ...result,
+    invalidRows,
+    duplicateRows,
+    importedRows,
+    hasInvalidRows: invalidRows.length > 0,
+    hasDuplicateRows: duplicateRows.length > 0,
+    hasImportedRows: importedRows.length > 0,
+  };
+}
+
+function getUploadedCsv(req) {
+  const { files } = parseMultipartFormData(req.body || Buffer.alloc(0), req.headers['content-type']);
+  const file = files.find(upload => upload.name === 'contacts_file');
+
+  if (!file || file.buffer.length === 0) {
+    throw new Error('Selecciona un archivo CSV.');
+  }
+
+  const csvContent = decodeCsvBuffer(file.buffer);
+
+  if (!csvContent.trim()) {
+    throw new Error('El archivo CSV esta vacio.');
+  }
+
+  return {
+    csvContent,
+    filename: file.filename,
+  };
+}
+
+function renderImportError(res, error) {
+  return res.status(400).render('contacts/import', {
+    title: 'Importar contactos',
+    error: error.message,
+  });
+}
+
+function createContactsController({ contactsRepository, contactsImporter }) {
   return {
     index(req, res) {
       const contacts = contactsRepository.listContacts();
@@ -84,6 +132,47 @@ function createContactsController({ contactsRepository }) {
         title: 'Añadir contacto',
         form: withFormState(buildContactForm()),
       });
+    },
+
+    importForm(req, res) {
+      res.render('contacts/import', {
+        title: 'Importar contactos',
+      });
+    },
+
+    previewImport(req, res) {
+      try {
+        const { csvContent, filename } = getUploadedCsv(req);
+        const result = contactsImporter.previewCsv(csvContent);
+
+        return res.render('contacts/import-preview', {
+          title: 'Vista previa de importación',
+          filename,
+          csvContent,
+          result: buildImportViewModel(result),
+        });
+      } catch (error) {
+        return renderImportError(res, error);
+      }
+    },
+
+    confirmImport(req, res) {
+      const csvContent = req.body.csv_content || '';
+
+      if (!csvContent.trim()) {
+        return renderImportError(res, new Error('No hay contenido CSV para importar.'));
+      }
+
+      try {
+        const result = contactsImporter.importCsv(csvContent);
+
+        return res.render('contacts/import-result', {
+          title: 'Importación completada',
+          result: buildImportViewModel(result),
+        });
+      } catch (error) {
+        return renderImportError(res, error);
+      }
     },
 
     create(req, res) {

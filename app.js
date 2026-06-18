@@ -5,6 +5,7 @@ const { engine } = require('express-handlebars');
 const { createConnection } = require('./db/connection');
 const { migrate } = require('./db/migrate');
 const createContactsRepository = require('./repositories/contactsRepository');
+const { createContactsImporter } = require('./services/contactsImporter');
 const createContactsController = require('./controllers/contactsController');
 const createContactsRoutes = require('./routes/contactsRoutes');
 
@@ -14,16 +15,17 @@ function createApp(options = {}) {
 
   const app = express();
   const contactsRepository = createContactsRepository(db);
-  const contactsController = createContactsController({ contactsRepository });
+  const contactsImporter = createContactsImporter({ contactsRepository });
+  const contactsController = createContactsController({ contactsRepository, contactsImporter });
 
   app.engine('handlebars', engine({
     defaultLayout: 'main',
     helpers: {
       defaultValue(value) {
-        return value || '—';
+        return value || '-';
       },
       formatDate(value) {
-        return value ? String(value).slice(0, 10) : '—';
+        return value ? String(value).slice(0, 10) : '-';
       },
       contactTypeLabel(value) {
         return value === 'company' ? 'Empresa' : 'Persona';
@@ -33,7 +35,7 @@ function createApp(options = {}) {
   app.set('view engine', 'handlebars');
   app.set('views', path.join(__dirname, 'views'));
 
-  app.use(express.urlencoded({ extended: false }));
+  app.use(express.urlencoded({ extended: false, limit: '5mb' }));
   app.use('/', createContactsRoutes(contactsController));
 
   app.use((req, res) => {

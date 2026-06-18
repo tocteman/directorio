@@ -1,13 +1,48 @@
 <!DOCTYPE html>
-<html>
+<html lang="es" class="h-full">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css">
+  <script>
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eefdf8',
+              100: '#d5f8ee',
+              600: '#0d9488',
+              700: '#0f766e',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <title>{{title}}</title>
 </head>
-<body>
-  <h1>{{title}}</h1>
-  {{{body}}}
+<body class="min-h-full bg-zinc-100 text-zinc-900 antialiased">
+  <div class="min-h-screen">
+    <header class="border-b border-zinc-200 bg-white">
+      <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+        <a href="/" class="text-lg font-semibold tracking-tight text-zinc-950">Directorio</a>
+        <nav class="flex flex-wrap items-center gap-2 text-sm">
+          <a href="/" class="rounded-md px-3 py-2 font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950">Contactos</a>
+          <a href="/contacts/import" class="rounded-md px-3 py-2 font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950">Importar</a>
+          <a href="/contacts/new" class="rounded-md bg-teal-700 px-3 py-2 font-semibold text-white shadow-sm hover:bg-teal-800">Añadir contacto</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <div class="mb-6">
+        <h1 class="text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">{{title}}</h1>
+      </div>
+
+      {{{body}}}
+    </main>
+  </div>
 </body>
 </html>

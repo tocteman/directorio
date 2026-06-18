@@ -12,6 +12,7 @@ const contacts = [
     identification_number: '1712345675',
     phone: '099-123-4501',
     email: 'ada@example.com',
+    address: 'Av. Ciencia 123',
   },
   {
     contact_type: 'person',
@@ -22,6 +23,7 @@ const contacts = [
     identification_number: '1700102039',
     phone: '098-234-5612',
     email: 'grace@example.com',
+    address: 'Puerto de Guayaquil',
   },
   {
     contact_type: 'company',
@@ -32,6 +34,7 @@ const contacts = [
     identification_number: '1790085783001',
     phone: '097-345-6723',
     email: 'contacto@acme.example',
+    address: 'Av. Amazonas y Colon',
   },
   {
     contact_type: 'company',
@@ -42,6 +45,7 @@ const contacts = [
     identification_number: '1760001040001',
     phone: '099-456-7834',
     email: 'info@entidad.example',
+    address: 'Centro historico',
   },
 ];
 

@@ -1,35 +1,65 @@
 {{#if error}}
-  <p role="alert"><strong>{{error}}</strong></p>
+  <div role="alert" class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+    {{error}}
+  </div>
 {{/if}}
 
-<form method="POST" action="/contacts/{{contact.id}}/edit">
+<form method="POST" action="/contacts/{{contact.id}}/edit" class="max-w-3xl space-y-6 rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
   <fieldset>
-    <legend>Tipo</legend>
-    <label>
-      <input type="radio" name="contact_type" value="person" {{#if form.isPerson}}checked{{/if}}>
-      Persona
+    <legend class="mb-3 text-sm font-semibold text-zinc-900">Tipo</legend>
+    <div class="flex flex-wrap gap-3">
+      <label class="flex cursor-pointer items-center gap-2 rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50">
+        <input class="h-4 w-4 border-zinc-300 text-teal-700 focus:ring-teal-700" type="radio" name="contact_type" value="person" {{#if form.isPerson}}checked{{/if}}>
+        Persona
+      </label>
+      <label class="flex cursor-pointer items-center gap-2 rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50">
+        <input class="h-4 w-4 border-zinc-300 text-teal-700 focus:ring-teal-700" type="radio" name="contact_type" value="company" {{#if form.isCompany}}checked{{/if}}>
+        Empresa
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="grid gap-4 sm:grid-cols-2">
+    <legend class="mb-3 text-sm font-semibold text-zinc-900">Persona</legend>
+    <label class="block text-sm font-medium text-zinc-800">
+      Nombres
+      <input class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm shadow-sm outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100" name="first_name" value="{{form.first_name}}">
     </label>
-    <label>
-      <input type="radio" name="contact_type" value="company" {{#if form.isCompany}}checked{{/if}}>
-      Empresa
+    <label class="block text-sm font-medium text-zinc-800">
+      Apellidos
+      <input class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm shadow-sm outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100" name="last_name" value="{{form.last_name}}">
     </label>
   </fieldset>
 
   <fieldset>
-    <legend>Persona</legend>
-    <p><label>Nombres: <input name="first_name" value="{{form.first_name}}"></label></p>
-    <p><label>Apellidos: <input name="last_name" value="{{form.last_name}}"></label></p>
+    <legend class="mb-3 text-sm font-semibold text-zinc-900">Empresa</legend>
+    <label class="block text-sm font-medium text-zinc-800">
+      Razón social
+      <input class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm shadow-sm outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100" name="business_name" value="{{form.business_name}}">
+    </label>
   </fieldset>
 
-  <fieldset>
-    <legend>Empresa</legend>
-    <p><label>Razón social: <input name="business_name" value="{{form.business_name}}"></label></p>
-  </fieldset>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <label class="block text-sm font-medium text-zinc-800">
+      Identificación
+      <input class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm shadow-sm outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100" name="identification_number" value="{{form.identification_number}}" required>
+    </label>
+    <label class="block text-sm font-medium text-zinc-800">
+      Teléfono
+      <input class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm shadow-sm outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100" name="phone" value="{{form.phone}}">
+    </label>
+    <label class="block text-sm font-medium text-zinc-800 sm:col-span-2">
+      Email
+      <input class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm shadow-sm outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100" name="email" type="email" value="{{form.email}}">
+    </label>
+    <label class="block text-sm font-medium text-zinc-800 sm:col-span-2">
+      Dirección
+      <textarea class="mt-1 min-h-24 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm shadow-sm outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100" name="address">{{form.address}}</textarea>
+    </label>
+  </div>
 
-  <p><label>Identificación: <input name="identification_number" value="{{form.identification_number}}" required></label></p>
-  <p><label>Teléfono: <input name="phone" value="{{form.phone}}"></label></p>
-  <p><label>Email: <input name="email" type="email" value="{{form.email}}"></label></p>
-  <p><button type="submit">Guardar</button></p>
+  <div class="flex flex-wrap gap-2">
+    <button class="inline-flex rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-teal-800" type="submit">Guardar</button>
+    <a href="/contacts/{{contact.id}}" class="inline-flex rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-800 shadow-sm hover:bg-zinc-50">Cancelar</a>
+  </div>
 </form>
-
-<a href="/contacts/{{contact.id}}">← Cancelar</a>
